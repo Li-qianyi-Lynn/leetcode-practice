@@ -1,48 +1,55 @@
 class Solution {
     public int[] findOrder(int numCourses, int[][] prerequisites) {
-        // indegree: calculate each course has how many pre course
-        // build adj map.  finish pre course -> unlock other courses
-        // put course with degree 0 into queue
-        // process, get course , check other course (adj map), degree -1, if degree is 0 -> add it to the queue
-        // check res num with numCourse
-
-        int[] indegree = new int[numCourses];
-        List<List<Integer>> adj = new ArrayList<>();
-        for (int i = 0; i < numCourses;i++) {
-            adj.add(new ArrayList<>()); // fill !!
-
-        }
+        int[] status = new int[numCourses];
+        Map<Integer, List<Integer>> map = new HashMap<>();
+        List<Integer> result = new ArrayList<>();  // 新增：记录完成顺序
+        
         for (int[] pre : prerequisites) {
-            int preCourse = pre[1];
-            int unLock = pre[0];
-            adj.get(preCourse).add(unLock);
-            indegree[unLock]++;
+            if (!map.containsKey(pre[0])) {
+                map.put(pre[0], new ArrayList<>());
+            }
+            map.get(pre[0]).add(pre[1]);
+        }
+
+        // 对每门课程进行DFS
+        for (int i = 0; i < numCourses; i++) {
+            if (!dfs(i, map, status, result)) {
+                return new int[0];  // 有环，返回空数组
+            }
         }
         
-        Deque<Integer> q = new ArrayDeque<>();
-        for (int i = 0; i < indegree.length;i++) {
-            if (indegree[i]==0) {
-                q.offerLast(i);
+        // 将List转换为数组
+        return result.stream().mapToInt(i -> i).toArray();
+    }
 
-            }
-
+    private boolean dfs(int course, Map<Integer, List<Integer>> map, int[] status, List<Integer> result) {
+        // 状态2：已经完成，直接返回true
+        if (status[course] == 2) {
+            return true;
         }
-        int[] res = new int[numCourses];
-        int count = 0;
-        while (!q.isEmpty()) {
-            int cur = q.pollFirst();
-            res[count] = cur;
-            count++;
-            for (int ne : adj.get(cur)) {
-                indegree[ne]--;
-                if (indegree[ne] == 0) {
-                    q.offerLast(ne);
-                }
-
-            }
-
-
+        // 状态1：正在访问，发现环
+        if (status[course] == 1) {
+            return false;
         }
-        return count == numCourses ? res : new int[0];
+        
+        status[course] = 1;
+        List<Integer> prerequisites = map.get(course);
+        
+        if (prerequisites == null) {
+            status[course] = 2;
+            result.add(course);  // 记录完成的课程
+            return true;
+        }
+        
+        // 先完成所有前置课程
+        for (int pre : prerequisites) {
+            if (!dfs(pre, map, status, result)) {
+                return false;
+            }
+        }
+        
+        status[course] = 2;
+        result.add(course);  
+        return true;
     }
 }
