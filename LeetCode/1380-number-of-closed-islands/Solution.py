@@ -1,35 +1,31 @@
 class Solution:
-    def closedIsland(self, grid: List[List[int]]) -> int:
-        m = len(grid)
-        n = len(grid[0])
-        visit = [[False] * n for _ in range(m)]
-        count = 0
-        
+    def closedIsland(self, grid: list[list[int]]) -> int:
+        m,n = len(grid),len(grid[0])
+        dires = [(0,1),(1,0),(0,-1),(-1,0)]
+
+        def dfs(i,j):
+            if i < 0 or i >= m or j < 0 or j >= n or grid[i][j] == 1:
+                return
+            
+            grid[i][j] = 1
+            for di,dj in dires:
+                x = i + di
+                y = j + dj
+                dfs(x,y)
+
+
         for i in range(m):
             for j in range(n):
-                if grid[i][j] == 0 and not visit[i][j] and self.bfs(i, j, m, n, grid, visit):
+                if (i ==0 or i == m-1 or j == 0 or j == n-1) and grid[i][j] == 0:
+                    dfs(i,j) 
+        count = 0
+        for i in range(m):
+            for j in range(n):
+                if grid[i][j] == 0:
                     count += 1
-                    
+                    dfs(i,j) 
         return count
 
-    def bfs(self, x: int, y: int, m: int, n: int, grid: List[List[int]], visit: List[List[bool]]) -> bool:
-        q = deque([(x, y)])
-        visit[x][y] = True
-        is_closed = True
+        
 
-        dirx = [0, 1, 0, -1]
-        diry = [-1, 0, 1, 0]
-
-        while q:
-            x, y = q.popleft()
-
-            for i in range(4):
-                r, c = x + dirx[i], y + diry[i]
-                if r < 0 or r >= m or c < 0 or c >= n:
-                    # (x, y) is a boundary cell.
-                    is_closed = False
-                elif grid[r][c] == 0 and not visit[r][c]:
-                    q.append((r, c))
-                    visit[r][c] = True
-
-        return is_closed
+        
