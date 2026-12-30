@@ -1,50 +1,23 @@
 class Solution:
-    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:
-        graph = defaultdict(list)
-        for u,v in edges:
-            graph[u].append(v)
-            graph[v].append(u)
-        
-        visited = set()
-        found = False
+    def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:
         n = len(edges)
-        parents = [0] * (n+1)
-        cycle_nodes = set()
+        parent = list(range(n+1))
 
-
-
-        def dfs(node,par):
-            nonlocal found
-            visited.add(node)
-            parents[node] = par
-
-            for nei in graph[node]:
-                if found:
-                    return
-                if nei == par:
-                    continue
-                if nei in visited: #node -> parent 回溯到nei
-                    cur = node
-                    while cur != nei:
-                        cycle_nodes.add(cur)
-                        cur = parents[cur]
-                    cycle_nodes.add(nei)
-                    found = True
-                    return
-                dfs(nei,node)
-
+        def find(x):
+            if parent[x] != x:
+                parent[x] = find(parent[x])
+            return parent[x]
+        def union(x,y):
+            root_x = find(x)
+            root_y = find(y)
+            if root_x == root_y:
+                return False
+            parent[root_x] = root_y
+            return True
         
-        dfs(1,-1)
-
-        for u,v in reversed(edges):
-            if u in cycle_nodes and v in cycle_nodes:
+        for u,v in edges:
+            if not union(u,v):
                 return [u,v]
+        return []
 
         
-
-"""
-
-1. 先把图全部建好
-2. 找到环上所有节点
-3. 倒序找答案
-"""
