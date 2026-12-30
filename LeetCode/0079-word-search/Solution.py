@@ -13,6 +13,16 @@ class Solution:
 
         m,n = len(board),len(board[0])
         dires = [(0,1),(1,0),(0,-1),(-1,0)]
+        word_c = Counter(word)
+        chars = []
+        for r in board:
+            for c in r:
+                chars.append(c)
+        board_c = Counter(chars)
+        for ch, cnt in word_c.items():
+            if board_c[ch] < cnt:
+                return False
+
 
         def dfs(i,j,k):
             #base case
