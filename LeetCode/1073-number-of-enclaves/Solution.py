@@ -22,9 +22,11 @@ class Solution:
         
 
         for i in range(m):
-            for j in range(n):
-                if (i == 0 or i == m-1 or j == 0 or j == n-1) and grid[i][j] == 1:
-                    dfs(i,j)
+            dfs(i,0)
+            dfs(i,n-1)
+        for j in range(n):
+            dfs(0,j)
+            dfs(m-1,j)
         
         count = 0
         for i in range(m):
