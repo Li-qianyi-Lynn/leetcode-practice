@@ -13,12 +13,23 @@ class Solution:
                 
                 recovery
 
-        tc:
-        sc:
+        tc: O(m*n*3^L)
+        sc: O(L)
         '''
 
         dires = [(0,1),(1,0),(0,-1),(-1,0)]
         m,n = len(board),len(board[0])
+
+        word_c = Counter(word)
+        chars = []
+        for row in board:
+            for c in row:
+                chars.append(c)
+        board_c = Counter(chars)
+
+        for k,v in word_c.items():
+            if board_c[k] < v:
+                return False
 
         def dfs(i,j,k):
             #base case:
